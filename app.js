@@ -1040,14 +1040,18 @@ const itTip = i => `<div class="th">${ico(i, 'itm ' + ik(i))}<div><h3>${esc(i.n)
 const pvh = v => v.replace('.', '-'); let PIX = null, PNW = null, PLT = null; const PDT = {};
 const pget = k => {
   if (PDT[k]?.d) return PDT[k].d; if (PDT[k]) return; PDT[k] = {};
-  fetch(`data/patch/${k}.json?v=a1b7dacc8f`).then(r => r.ok ? r.json() : Promise.reject()).then(d => { PDT[k].d = d; if (k === 'index') PIX = d; if (k === 'news') PNW = d; if (k === 'latest') { PLT = d; TICK(); NBG(); if (/^#patch-(news|midway)/.test(location.hash)) keep(show) } else if (/^#patch/.test(location.hash)) keep(show) }).catch(() => { PDT[k].err = 1; if (/^#patch/.test(location.hash)) keep(show) })
+  fetch(`data/patch/${k}.json?v=27801a66ad`).then(r => r.ok ? r.json() : Promise.reject()).then(d => { PDT[k].d = d; if (k === 'index') PIX = d; if (k === 'news') PNW = d; if (k === 'latest') { PLT = d; TICK(); NBG(); if (/^#patch-(news|midway)/.test(location.hash)) keep(show) } else if (/^#patch/.test(location.hash)) keep(show) }).catch(() => { PDT[k].err = 1; if (/^#patch/.test(location.hash)) keep(show) })
 };
 const phero = n => D.heroes.find(h => h.n === n), pitem = n => D.items.find(i => i.n === n), PAR = { u: ['up', '▲', 'Mạnh lên'], d: ['dn', '▼', 'Yếu đi'], c: ['pcg', '●', 'Đổi'] };
 const prow = r => r.length === 2 ? `<li class="tx">${esc(r[1])}</li>` : `<li><span class="${PAR[r[4]][0]}" title="${PAR[r[4]][2]}" aria-label="${PAR[r[4]][2]}">${PAR[r[4]][1]}</span><span>${esc(r[1])}</span><span class="ov"><s>${esc(r[2])}</s> → <b>${esc(r[3])}</b></span></li>`;
+// hình của bản vá: tướng, chiêu, đồ, quái không có trong Midway lấy thẳng từ máy chủ ảnh của dota2.com; không tải được thì tự ẩn (trang trên Claude chặn ảnh ngoài nên bỏ qua)
+const VCD = 'https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/';
+const vimg = (p, c, f) => window.claude ? '' : `<span class="ic ph ${c}" aria-hidden="true"><img src="${VCD}${esc(p)}.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="${f ? `if(!this.dataset.f){this.dataset.f=1;this.src='${VCD}icons/innate_icon.png'}else ` : ''}this.parentNode.remove()"></span>`;
+const vabi = (u, a) => { const I = pget('icons') || { x: {}, n: [] }, k = I.x[u]?.[a] || u + '_' + a.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); return vimg('abilities/' + k, 'pta', I.n.includes(k)) };
 const punit = ([t, u, n, R, c], v) => {
   const h = t === 'h' && phero(n), i = t === 'i' && pitem(n), G = new Map(); R.forEach(r => { G.has(r[0]) || G.set(r[0], []); G.get(r[0]).push(r) });
-  const hd = h ? `<a href="#hero-${slug(n)}">${av(h)}<h3>${esc(n)}</h3></a>` : i ? `<a href="#item-${slug(n)}">${ico(i, ik(i))}<h3>${esc(n)}</h3></a>` : n ? `<h3>${esc(n)}</h3>` : '';
-  return `<article class="ptu">${hd ? `<div class="ptn">${hd}</div>` : ''}${[...G].map(([a, L]) => { const x = a && h && D.abilities.find(y => y.h === h.c && y.n === a); return `${a ? `<h4>${x ? ico(x, 'pta') : ''}${esc(a)}</h4>` : ''}<ul>${L.map(prow).join('')}</ul>` }).join('')}${c ? `<p class="soft sm">${R.length ? 'Thêm ' : ''}${c} thay đổi về cách hoạt động, <a href="https://www.dota2.com/patches/${v}?l=vietnamese">xem bản gốc</a>.</p>` : ''}</article>`
+  const hd = h ? `<a href="#hero-${slug(n)}">${av(h)}<h3>${esc(n)}</h3></a>` : i ? `<a href="#item-${slug(n)}">${ico(i, ik(i))}<h3>${esc(n)}</h3></a>` : n ? `<div class="ptx">${u ? vimg(t === 'h' ? 'heroes/' + u : t === 'i' ? 'items/' + u : 'units/' + u, t === 'i' ? 'pti' : 'av') : ''}<h3>${esc(n)}</h3></div>` : '';
+  return `<article class="ptu">${hd ? `<div class="ptn">${hd}</div>` : ''}${[...G].map(([a, L]) => { const x = a && h && D.abilities.find(y => y.h === h.c && y.n === a); return `${a ? `<h4>${x ? ico(x, 'pta') : t === 'h' && u ? vabi(u, a) : ''}${esc(a)}</h4>` : ''}<ul>${L.map(prow).join('')}</ul>` }).join('')}${c ? `<p class="soft sm">${R.length ? 'Thêm ' : ''}${c} thay đổi về cách hoạt động, <a href="https://www.dota2.com/patches/${v}?l=vietnamese">xem bản gốc</a>.</p>` : ''}</article>`
 };
 const PBODY = (v, P, X) => {
   const q = fold(S.pq || ''), f = S.pf || 'a', mw = S.pm2, T = { g: 'Thay đổi chung', i: 'Vật phẩm', c: 'Quái rừng và đơn vị', h: 'Tướng' };
@@ -1721,7 +1725,7 @@ addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/
 /* ---------- khởi động ---------- */
 const hot = window.claude?.hot; hot?.snapshot?.(() => S);
 // tải một file, lỗi thì tự thử lại hai lần
-const getJ = async (u, n = 2) => { for (;;) { try { const r = await fetch(u + '?v=a1b7dacc8f'); if (!r.ok) throw Error(u + ' ' + r.status); return await r.json() } catch (e) { if (!n--) throw e; await new Promise(k => setTimeout(k, n ? 700 : 2000)) } } };
+const getJ = async (u, n = 2) => { for (;;) { try { const r = await fetch(u + '?v=27801a66ad'); if (!r.ok) throw Error(u + ' ' + r.status); return await r.json() } catch (e) { if (!n--) throw e; await new Promise(k => setTimeout(k, n ? 700 : 2000)) } } };
 let LDE = 0;
 const ldt = t => { const l = $('ld'); if (l) l.textContent = t }, ldn = () => LDE || ldt(`Đang tải dữ liệu, ${FILES.filter(f => D[f]).length}/${FILES.length}…`);
 const load = () => { LDE = 0; ldn(); return Promise.all(FILES.filter(f => !D[f]).map(async f => { D[f] = await getJ(`data/${f}.json`); if (f === 'heroes') { try { wrUse(await getJ('data/winrates.json', 0)) } catch { } } ldn() })).then(boot).catch(e => {

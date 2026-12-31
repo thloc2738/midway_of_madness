@@ -622,3 +622,5 @@ td.r+td:not(.r),th.r+th:not(.r){padding-left:24px}
 .cqh{align-items:start}
 @media(max-width:600px){.hd2 .st{width:100%}.hd2 .st>div{flex:1}}
 @media(max-width:480px){.tl b{overflow-wrap:normal;font-size:12px;letter-spacing:-.03em}.tv{zoom:.88}}
+
+.ptx{display:flex;align-items:center;gap:11px}.ic.pti.pti{width:62px;height:45px;border-radius:6px}
