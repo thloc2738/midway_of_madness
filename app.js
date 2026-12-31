@@ -1176,7 +1176,7 @@ const itTip = i => `<div class="th">${ico(i, 'itm ' + ik(i))}<div><h3>${esc(i.n)
 const pvh = v => v.replace('.', '-'); let PIX = null, PNW = null, PLT = null; const PDT = {};
 const pget = k => {
   if (PDT[k]?.d) return PDT[k].d; if (PDT[k]) return; PDT[k] = {};
-  fetch(`data/patch/${k}.json?v=88e76ef78f`).then(r => r.ok ? r.json() : Promise.reject()).then(d => { PDT[k].d = d; if (k === 'index') PIX = d; if (k === 'news') PNW = d; if (k === 'latest') { PLT = d; TICK(); NBG(); if (/^#patch-(news|midway)/.test(location.hash)) keep(show) } else if (/^#patch/.test(location.hash)) keep(show) }).catch(() => { PDT[k].err = 1; if (/^#patch/.test(location.hash)) keep(show) })
+  fetch(`data/patch/${k}.json?v=506f979ccc`).then(r => r.ok ? r.json() : Promise.reject()).then(d => { PDT[k].d = d; if (k === 'index') PIX = d; if (k === 'news') PNW = d; if (k === 'latest') { PLT = d; TICK(); NBG(); if (/^#patch-(news|midway)/.test(location.hash)) keep(show) } else if (/^#patch/.test(location.hash)) keep(show) }).catch(() => { PDT[k].err = 1; if (/^#patch/.test(location.hash)) keep(show) })
 };
 const phero = n => D.heroes.find(h => h.n === n), pitem = n => D.items.find(i => i.n === n), PAR = { u: ['up', '▲', 'Mạnh lên'], d: ['dn', '▼', 'Yếu đi'], c: ['pcg', '●', 'Đổi'] };
 const prow = r => r.length === 2 ? `<li class="tx">${esc(r[1])}</li>` : `<li><span class="${PAR[r[4]][0]}" title="${PAR[r[4]][2]}" aria-label="${PAR[r[4]][2]}">${PAR[r[4]][1]}</span><span>${esc(r[1])}</span><span class="ov"><s>${esc(r[2])}</s> → <b>${esc(r[3])}</b></span></li>`;
@@ -1889,7 +1889,7 @@ addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/
 /* ---------- khởi động ---------- */
 const hot = window.claude?.hot; hot?.snapshot?.(() => S);
 // tải một file, lỗi thì tự thử lại hai lần
-const getJ = async (u, n = 2) => { for (;;) { try { const r = await fetch(u + '?v=88e76ef78f'); if (!r.ok) throw Error(u + ' ' + r.status); return await r.json() } catch (e) { if (!n--) throw e; await new Promise(k => setTimeout(k, n ? 700 : 2000)) } } };
+const getJ = async (u, n = 2) => { for (;;) { try { const r = await fetch(u + '?v=506f979ccc'); if (!r.ok) throw Error(u + ' ' + r.status); return await r.json() } catch (e) { if (!n--) throw e; await new Promise(k => setTimeout(k, n ? 700 : 2000)) } } };
 let LDE = 0;
 const ldt = t => { const l = $('ld'); if (l) l.textContent = t }, ldn = () => LDE || ldt(`Đang tải dữ liệu, ${FILES.filter(f => D[f]).length}/${FILES.length}…`);
 const load = () => { LDE = 0; ldn(); return Promise.all(FILES.filter(f => !D[f]).map(async f => { D[f] = await getJ(`data/${f}.json`); if (f === 'heroes') { try { wrUse(await getJ('data/winrates.json', 0)) } catch { } } ldn() })).then(boot).catch(e => {
@@ -1978,9 +1978,10 @@ MUP.addEventListener('click', e => { const b = e.target.closest('[data-mu],[data
   if (d.md) muDel(sec, [MU[sec][+d.md]]); if (d.mu === 'x') muDel(sec, [...MU[sec]]) });
 const muTog = () => { if (MU.on) { muStop(); muSay(''); LS.set('mom-mu', 0) } else if (muCur()) muPlay(muSec() === 'h' ? 0 : MU.at); else muList(true) };
 const muList = o => { MU.li = o; if (o) MU.tab = MU.was ? 'h' : 'm'; if (o && MU.msg && !MU.msg.endsWith('…')) muSay(''); muUI(); if (o) MUP.querySelector('[aria-current=true]')?.scrollIntoView({ block: 'nearest' }) };
-const muDrag = e => { const p = MU.p; if (p.abs) { const q = MUB.getBoundingClientRect(), x = (e.clientX - q.left - 24) / (q.width - 48) * 100; return muVol(x < 3 ? 0 : x > 97 ? 100 : x) }
-  const dx = e.clientX - p.x, up = p.y - e.clientY, L = Math.max(16, Math.min(70, p.x - 10)), D = Math.max(16, Math.min(70, innerHeight - p.y - 10)), t = Math.max(-1, Math.min(1, (dx > 0 ? dx / 150 : dx / L) + (up > 0 ? up / 150 : up / D))), v = t < 0 ? p.v * (1 + t) : p.v + (100 - p.v) * t; muVol(v < 3 ? 0 : v > 97 ? 100 : v) };
-MUB.addEventListener('pointerdown', e => { if (e.button) return; const bar = MUB.classList.contains('bar'); MU.p = { x: e.clientX, y: e.clientY, v: MU.vol, b: 0, abs: bar }; if (bar) { MU.p.b = 1; muBar(true); muDrag(e) } try { MUB.setPointerCapture(e.pointerId) } catch { } if (!bar) MU.ht = setTimeout(() => { if (MU.p) { MU.p.b = 1; muBar(true) } }, 330) });
+// tính theo từng bước kéo: phải hoặc lên là tăng, trái hoặc xuống là giảm, đổi hướng là đổi ngay dù đã kéo quá 0 hay 100. Kéo giảm tới mép màn hình thì luôn về 0
+const muDrag = e => { const p = MU.p, x = e.clientX, y = e.clientY, dn = (d, room, v) => v - d * Math.max(1, v / Math.max(1, room)); let v = p.v;
+  const dx = x - p.x, up = p.y - y; if (dx > 0) v += dx; else if (dx < 0) v = dn(-dx, p.x - 3, v); v = Math.max(0, Math.min(100, v)); if (up > 0) v += up; else if (up < 0) v = dn(-up, innerHeight - 4 - p.y, v); p.v = Math.max(0, Math.min(100, v)); p.x = x; p.y = y; muVol(p.v < 1 ? 0 : p.v) };
+MUB.addEventListener('pointerdown', e => { if (e.button) return; const bar = MUB.classList.contains('bar'); MU.p = { x: e.clientX, y: e.clientY, v: MU.vol, b: 0 }; if (bar) { const q = MUB.getBoundingClientRect(), z = (e.clientX - q.left - 24) / (q.width - 48) * 100; MU.p.b = 1; MU.p.v = z < 3 ? 0 : z > 97 ? 100 : z; muBar(true); muVol(MU.p.v) } try { MUB.setPointerCapture(e.pointerId) } catch { } if (!bar) MU.ht = setTimeout(() => { if (MU.p) { MU.p.b = 1; muBar(true) } }, 330) });
 MUB.addEventListener('pointermove', e => { const p = MU.p; if (!p) return; if (!p.b && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 9) { clearTimeout(MU.ht); p.b = 1; muBar(true) } if (p.b) muDrag(e) });
 const muUp = () => { clearTimeout(MU.ht); if (MU.p?.b) { MU.nc = Date.now(); muBar(false) } MU.p = null };
 MUB.addEventListener('pointerup', muUp); MUB.addEventListener('pointercancel', muUp); MUB.addEventListener('contextmenu', e => { if (MU.p) e.preventDefault() }); MUB.addEventListener('dragstart', e => e.preventDefault());
