@@ -12,7 +12,7 @@ const wrDay = d => d.split('-').reverse().join('/'), wrOk = x => x && /^\d{4}-\d
 const wrUse = j => { const L = (j?.list || []).filter(wrOk).sort((a, b) => a.d < b.d ? -1 : 1), a = L.at(-1), b = L.at(-2); if (!a) return; WR.d = wrDay(a.d); WR.avg = a.avg; WR.n = a.n; WR.p = b ? wrDay(b.d) : ''; D.heroes.forEach(h => { [h.w, h.runs] = a.h[h.c]; h.dw = b ? Math.round((h.w - b.h[h.c][0]) * 10) / 10 : 0 }) };
 const wrAr = (h, t) => h.dw ? `<em class="wa ${h.dw > 0 ? 'u' : 'd'}" title="So với ${WR.p.slice(0, 5)}">${h.dw > 0 ? '▲' : '▼'}${Math.abs(h.dw).toFixed(1).replace('.', ',')}</em>` : t ? '<em class="wa">không đổi</em>' : '';
 const D = {}, FILES = ['heroes', 'items', 'souvenirs', 'augments', 'rounds', 'units', 'upgrades', 'achievements', 'comps', 'changes', 'icons', 'abilities', 'bosses', 'captains'];
-const AT = { str: 'Sức mạnh', agi: 'Nhanh nhẹn', int: 'Trí tuệ', uni: 'Vạn năng' };
+const ATI = a => `<img class="ati" src="img/at-${a}.webp" alt="">`, AT = { str: 'Sức mạnh', agi: 'Nhanh nhẹn', int: 'Trí tuệ', uni: 'Vạn năng' };
 const RO = { f: 'Đứng trước', w: 'Dọn quái', b: 'Đánh boss', s: 'Hỗ trợ' };
 const RAR = ['Thường', 'Lạ', 'Hiếm', 'Huyền thoại'];
 const DIF = ['Hề xiếc (Clown)', 'Hề cười (Joker)', 'Hề quậy (Jester)', 'Hề mặt nạ (Harlequin)', 'Vua rối (Puppet King)', 'Điên rồ (Insanity)'];
@@ -226,7 +226,7 @@ ${HTOP()}${HNEW()}
       `<div class="bar"><input data-in="hq" id="i-hq" type="search" placeholder="Lọc tên hoặc vai trò" value="${esc(S.hq)}" aria-label="Lọc tướng">${pmBtn()}${SUA ? '<a class="btn" href="#pictures">Ảnh của tôi</a>' : ''}<a class="btn" href="#compare">So sánh tướng</a></div>
 <div class="bar fl">${btns('hf', [['all', 'Tất cả'], ['free', 'Miễn phí'], ['todo', 'Chưa thắng Vua rối'], ...Object.entries(AT), ...Object.entries(RO)])}</div>
 <div class="bar fl"><span class="soft">Xếp theo</span>${btns('hs', [['w', 'Tỉ lệ thắng'], ['t', 'Hạng'], ['p', 'Độ phổ biến'], ['n', 'Tên']])}<span class="soft hgs">Hiện</span>${btns('hgr', [['a', 'Theo thuộc tính'], ['x', 'Gộp chung']])}</div>
-${!L.length ? '<p>Không có tướng nào khớp. Thử bỏ bớt bộ lọc.</p>' : S.hgr === 'x' ? `<div class="hg" style="margin-top:14px">${L.map((h, i) => CELL(h).replace('<b>', `<b><span class="rk">${i + 1}</span>`)).join('')}</div><p class="soft sm" style="margin-top:16px">Tỉ lệ thắng tô xanh khi cao hơn trung bình ${pc(WR.avg)} từ 1,5 điểm, tô đỏ khi thấp hơn từ 1,5 điểm.</p>` : Object.entries(AT).map(([a, t]) => { const G = L.filter(h => h.a === a); return G.length ? `<h2 class="at"><span class="dot ${a}"></span>${t} <span class="soft sm">${G.length} tướng</span></h2><div class="hg">${G.map(CELL).join('')}</div>` : '' }).join('') + '<p class="soft sm" style="margin-top:16px">Tỉ lệ thắng tô xanh khi cao hơn trung bình ' + pc(WR.avg) + ' từ 1,5 điểm, tô đỏ khi thấp hơn từ 1,5 điểm.</p>'}`))
+${!L.length ? '<p>Không có tướng nào khớp. Thử bỏ bớt bộ lọc.</p>' : S.hgr === 'x' ? `<div class="hg" style="margin-top:14px">${L.map((h, i) => CELL(h).replace('<b>', `<b><span class="rk">${i + 1}</span>`)).join('')}</div><p class="soft sm" style="margin-top:16px">Tỉ lệ thắng tô xanh khi cao hơn trung bình ${pc(WR.avg)} từ 1,5 điểm, tô đỏ khi thấp hơn từ 1,5 điểm.</p>` : Object.entries(AT).map(([a, t]) => { const G = L.filter(h => h.a === a); return G.length ? `<h2 class="at">${ATI(a)}${t} <span class="soft sm">${G.length} tướng</span></h2><div class="hg">${G.map(CELL).join('')}</div>` : '' }).join('') + '<p class="soft sm" style="margin-top:16px">Tỉ lệ thắng tô xanh khi cao hơn trung bình ' + pc(WR.avg) + ' từ 1,5 điểm, tô đỏ khi thấp hơn từ 1,5 điểm.</p>'}`))
   },
 
   // so sánh tối đa 3 tướng
@@ -253,7 +253,7 @@ ${row('Vai trò', h => esc(h.r))}${row('Tỉ lệ thắng', h => pc(h.w.toFixed(
     const best = an.filter(x => x.w).slice(0, 8).sort((a, b) => b.w - a.w);
     const grp = (t, n, L, f) => L.length ? `<h3 class="gh">${t} <span class="soft sm">${n}</span></h3><div class="tg">${L.map(f).join('')}</div>` : '';
     return `<div class="w hdt s-${S.hsec}">${HSTRIP(h.c)}
-<div class="hero h2c"><div class="hid"><div class="hr">${HSW(h)}<h1>${esc(h.n)}</h1></div><p class="chips"><span>${AT[h.a]}</span><span>${h.f ? 'Miễn phí' : GI('coin') + '100 bánh răng'}</span><span>Hạng ${h.t}</span>${h.ro.map(r => `<span>${RO[r]}</span>`).join('')}</p>${/^S/.test(h.t) && d < 0 || /^[BC]/.test(h.t) && d > 1 ? `<p class="soft sm" style="margin:8px 0 0">Hạng tính theo nhóm chơi giỏi, tỉ lệ thắng tính mọi người chơi, nên hai số có thể ngược nhau.</p>` : ''}</div>
+<div class="hero h2c"><div class="hid"><div class="hr">${HSW(h)}<h1>${esc(h.n)}</h1></div><p class="chips"><span class="atc">${ATI(h.a)}${AT[h.a]}</span><span>${h.f ? 'Miễn phí' : GI('coin') + '100 bánh răng'}</span><span>Hạng ${h.t}</span>${h.ro.map(r => `<span>${RO[r]}</span>`).join('')}</p>${/^S/.test(h.t) && d < 0 || /^[BC]/.test(h.t) && d > 1 ? `<p class="soft sm" style="margin:8px 0 0">Hạng tính theo nhóm chơi giỏi, tỉ lệ thắng tính mọi người chơi, nên hai số có thể ngược nhau.</p>` : ''}</div>
 <div class="hrt"><div class="abw"><div class="abs${S.sab ? ' srt' : ''}" data-abrow="${h.c}" role="group" aria-label="Kỹ năng">${ab.map(a => `<button data-act="goab" data-v="${a.k}" data-ab="${a.k}" aria-label="${esc(a.n)}">${ico(a, h.a)}${a.y ? `<kbd>${a.y}</kbd>` : ''}${agB(a)}</button>`).join('')}</div>${!SUA ? '' : `<div class="srb">${S.sab ? `<button data-act="sabx"${AORD[h.c] ? '' : ' disabled'}>Về mặc định</button>` : ''}<button data-act="sab" aria-pressed="${!!S.sab}">${S.sab ? 'Xếp xong' : 'Sắp xếp'}</button></div>`}${S.sab ? '<p class="soft sm">Kéo chiêu tới chỗ mới, hoặc chọn bằng Tab rồi bấm phím mũi tên trái, phải.</p>' : ''}</div>
 <dl class="st"><div><dt>Tỉ lệ thắng</dt><dd class="${d > 0 ? 'up' : 'dn'}">${pc(h.w.toFixed(1))}</dd><small>${d > 0 ? '+' : '−'}${pc(Math.abs(d).toFixed(1))} so với chung${h.dw ? `<br>${wrAr(h)} từ ${WR.p.slice(0, 5)}` : ''}</small></div><div><dt>Tỉ lệ chọn</dt><dd>${pc((h.runs / WR.n * 100).toFixed(1))}</dd><small>${num(h.runs)} trận</small></div><div><dt>Giờ thắng</dt><dd>${h.tm}</dd><small>trung bình</small></div></dl></div></div>
 <div class="bar"><button data-act="tobuild" data-v="${h.c}">Tự xếp build</button><button data-act="toadv" data-v="${h.c}">Mở Trợ lý trong trận</button><button data-act="cqg" data-v="${h.c}">So sánh</button><button data-act="won" data-v="${h.c}" aria-pressed="${won.has(h.c)}"${mode ? '' : ' disabled'}>${won.has(h.c) ? 'Đã thắng ' + lvn(lvOf(h.c)) : 'Đánh dấu đã thắng Vua rối'}</button>${SUA ? `<details class="pcm"><summary>Đổi ảnh</summary><div class="bar">${picBtn(h)}</div></details>` : ''}</div>
@@ -636,17 +636,35 @@ const tmix = (k, d, ph, pn, L) => { const x = nnew(k, d); return x ? [[`<a class
 const TKS = [
   ['m', () => { const p = MPS()[0], x = nnew('m', p.y); return 'Midway ' + (x ? x[0] : p.y).slice(0, 5) }, () => nnew('m', MPS()[0].y) ? 'patch-news' : 'patch-midway', () => { const p = MPS()[0]; return tmix('m', p.y, 'patch-midway', 'Bản vá ' + p.y.slice(0, 5), p.L()) }],
   ['d', () => { const x = nnew('d', PLT.d); return 'Dota ' + (x ? x[0].slice(0, 5) : PLT.v) }, () => nnew('d', PLT.d) ? 'patch-news' : 'patch-' + pvh(PLT.v), () => tmix('d', PLT.d, 'patch-' + pvh(PLT.v), 'Bản ' + PLT.v, PTK())]];
+// chữ chạy: bấm để dừng hoặc chạy (nhớ lại cho lần sau), kéo ngang để xem; rê chuột vào thì tạm dừng
+const tkAn = r => r.querySelector('.tkm').getAnimations()[0];
+const tkFlip = r => { const p = r.classList.toggle('off'); r.classList.toggle('go', !p); const b = r.querySelector('.tki'); b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/^\S+/, p ? 'Chạy' : 'Dừng')); LS.set('mom-tk' + r.dataset.k, p ? 0 : 1) };
+const tkMove = (r, dx) => { const a = tkAn(r), w = r.querySelector('ul').offsetWidth; if (!a || !w) return; const d = a.effect.getTiming().duration; a.currentTime = (((a.currentTime || 0) - dx / w * d) % d + d) % d };
+const tkDrag = E => {
+  let g = null, fl = 0, was = 0;
+  const end = e => { if (!g || e.pointerId !== g.id) return; const { r, v, on, t } = g; g = null; if (!on) return; was = performance.now(); let u = e.type === 'pointerup' && was - t < 90 ? v : 0, z = was; if (Math.abs(u) < .15 || matchMedia('(prefers-reduced-motion:reduce)').matches) return r.classList.remove('dr');
+    const go = n => { const k = Math.min(n - z, 40); z = n; tkMove(r, u * k); u *= .995 ** k; if (Math.abs(u) > .03 && r.isConnected) fl = requestAnimationFrame(go); else { fl = 0; r.classList.remove('dr') } }; fl = requestAnimationFrame(go) };
+  E.addEventListener('pointerdown', e => { const w = e.target.closest('.tkw'); if (!w || e.button) return; cancelAnimationFrame(fl); E.querySelectorAll('.dr').forEach(x => x.classList.remove('dr')); g = { id: e.pointerId, w, r: w.parentElement, x: e.clientX, x0: e.clientX, v: 0, t: performance.now() } });
+  E.addEventListener('pointermove', e => { if (!g || e.pointerId !== g.id) return; if (!g.on) { if (Math.abs(e.clientX - g.x0) < 6) return; g.on = 1; g.w.setPointerCapture(g.id); g.r.classList.add('dr') } const n = performance.now(), dx = e.clientX - g.x; g.v = g.v * .6 + dx / Math.max(1, n - g.t) * .4; g.x = e.clientX; g.t = n; tkMove(g.r, dx) });
+  E.addEventListener('pointerup', end); E.addEventListener('pointercancel', end);
+  E.addEventListener('click', e => { if (performance.now() - was < 60) { e.preventDefault(); e.stopImmediatePropagation() } }, true); // vừa kéo xong thì không tính là bấm
+  E.addEventListener('dragstart', e => e.preventDefault());
+  E.addEventListener('pointerout', e => { const r = e.target.closest('.tkr'); if (r && !r.contains(e.relatedTarget)) r.classList.remove('go') });
+  E.addEventListener('keydown', e => { const w = e.target; if (!w.matches('.tkw')) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tkFlip(w.parentElement) } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); tkMove(w.parentElement, e.key === 'ArrowLeft' ? 120 : -120) } });
+  E.addEventListener('focusin', e => { const w = e.target.closest('.tkw'); if (!w || e.target === w || !e.target.matches(':focus-visible')) return; w.scrollLeft = 0; const a = e.target.getBoundingClientRect(), b = w.getBoundingClientRect(); if (a.left < b.left + 30 || a.right > b.right - 30) tkMove(w.parentElement, b.left + 60 - a.left) })
+};
 const TICK = () => {
   if (!hero) return; if (!PLT) pget('latest');
   if (!tkE) {
     tkE = document.createElement('div'); tkE.className = 'tks'; document.querySelector('.tabs').after(tkE);
-    tkE.addEventListener('click', e => { const r = e.target.closest('.tkr'); if (!r) return; const T = TKS.find(t => t[0] === r.dataset.k); if (e.target.closest('.tkp')) { const p = r.classList.toggle('off'); LS.set('mom-tk' + T[0], p ? 0 : 1); const b = r.querySelector('.tkp'); b.textContent = p ? 'Chạy' : 'Dừng'; b.setAttribute('aria-pressed', p) } else if (e.target.closest('.tkl')) location.hash = T[2]() })
+    tkE.addEventListener('click', e => { const r = e.target.closest('.tkr'); if (!r) return; if (e.target.closest('.tkl')) location.hash = TKS.find(t => t[0] === r.dataset.k)[2](); else if (e.target.closest('.tki') || e.target.closest('.tkw') && !e.target.closest('a')) tkFlip(r) });
+    tkDrag(tkE); tkE.classList.toggle('cl', !!window.claude)
   }
   TKM = 1; try { tkE.innerHTML = TKS.filter(t => t[0] === 'm' || PLT).map(([k, n, , L]) => {
     const tk = LS.get('mom-tk' + k), off = tk == null ? matchMedia('(prefers-reduced-motion:reduce)').matches : !tk, H = L().map(([a, b]) => `<li>${!a || a.startsWith('<') ? a : `<b>${a}</b>`}${b ? ` <span>${b}</span>` : ''}</li>`).join('');
-    return `<section class="tkr tk-${k}${off ? ' off' : ''}" data-k="${k}" aria-label="Bản vá ${n()}"><button class="tkl">${n()}</button><div class="tkw"><div class="tkm"><ul>${H}</ul><ul aria-hidden="true" inert>${H}</ul></div></div><button class="tkp" aria-pressed="${off}">${off ? 'Chạy' : 'Dừng'}</button></section>`
+    return `<section class="tkr tk-${k}${off ? ' off' : ''}" data-k="${k}" aria-label="Bản vá ${n()}"><button class="tki" aria-label="${off ? 'Chạy' : 'Dừng'} chữ chạy ${n()}"><img src="img/tk-${k}.webp" alt="" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M7 4.500h3.600v15H7zM13.400 4.500H17v15h-3.600z"/><path class="pl" d="M7.500 3.800 19.500 12 7.500 20.200z"/></svg></button><div class="tkw" tabindex="0" role="group" aria-label="Chữ chạy, Enter để dừng hoặc chạy, mũi tên để kéo"><div class="tkm"><ul>${H}</ul><ul aria-hidden="true">${H.replace(/<a /g, '<a tabindex="-1" ')}</ul></div></div><button class="tkl">${n()}</button></section>`
   }).join('') } finally { TKM = 0 } if (!TKD) setTimeout(() => { TKD = 1; pload() }, 2500);
-  const R = [...tkE.querySelectorAll('.tkr')], tb = document.querySelector('.tabs'), fit = () => { tkE.style.top = tb.offsetHeight + 'px'; R.forEach(r => { const w = r.querySelector('ul').offsetWidth; if (w) r.querySelector('.tkm').style.setProperty('--td', Math.max(20, Math.round(w / (r.dataset.k === 'm' ? 55 : 42))) + 's') }) };
+  const R = [...tkE.querySelectorAll('.tkr')], tb = document.querySelector('.tabs'), fit = () => { tkE.style.top = tb.offsetHeight + 'px'; R.forEach(r => { const w = r.querySelector('ul').offsetWidth; if (!w) return; const m = r.querySelector('.tkm'), t = Math.max(20, Math.round(w / (r.dataset.k === 'm' ? 55 : 42))) + 's'; if (m.style.getPropertyValue('--td') === t) return; const a = tkAn(r), p = a ? a.effect.getComputedTiming().progress || 0 : 0; m.style.setProperty('--td', t); if (a) a.currentTime = p * parseInt(t) * 1000 }) };
   fit(); tkO?.disconnect(); tkO = new ResizeObserver(fit); tkO.observe(tb); R.forEach(r => tkO.observe(r.querySelector('ul'))) // hiện ra hoặc đổi cỡ thì tính lại
 };
 // hình trong game: tiền, mạng, Eldritch, phần thưởng
@@ -923,7 +941,7 @@ const MNUM = (b, d) => { const [H, X] = MHIT[b.s], c = bcalc(b, d), two = b.u.in
     ['Khác', '', [...(two ? [['Một con nổi điên khi mất', num(Math.round(c.hp * .3)) + ' máu']] : []), ...X, ['Eldritch khi còn 50% máu', d > 3 ? 'Có' : 'Không'], ['Giá một mạng', num(Math.min(800, 400 + 100 * d)) + ' vàng']]]]) };
 // bấm vào ảnh boss để đổi sang boss khác, giữ nguyên độ khó
 const BSW = (b, u) => `<details class="bsw"><summary aria-label="Chọn boss khác" title="Chọn boss khác"><span class="bi">${ico(u, 'cap')}</span><em>Đổi boss</em></summary><nav aria-label="Chọn boss">${[[1, 'Màn 4'], [2, 'Màn 9'], [3, 'Hồi kết'], [4, 'Boss ẩn']].map(([n, t]) => `<div><b>${t}</b>${D.bosses.filter(x => x.st === n).map(x => `<a href="#boss-${x.s}"${x === b ? ' aria-current="page"' : ''}>${ico(unit[x.u], 'cap')}<span>${esc(unit[x.u].n)}</span></a>`).join('')}</div>`).join('')}</nav></details>`;
-const HSW = h => `<details class="bsw hpck"><summary aria-label="Chọn tướng khác" title="Chọn tướng khác">${av(h, 'l hh')}<em>Đổi tướng</em></summary><nav aria-label="Chọn tướng">${HSO().map(G => `<div><b>${AT[G[0].a]}</b><div>${G.map(x => `<a href="#hero-${slug(x.n)}"${x === h ? ' aria-current="page"' : ''}>${av(x)}<span>${esc(x.n)}</span></a>`).join('')}</div></div>`).join('')}</nav></details>`;
+const HSW = h => `<details class="bsw hpck"><summary aria-label="Chọn tướng khác" title="Chọn tướng khác">${av(h, 'l hh')}<em>Đổi tướng</em></summary><nav aria-label="Chọn tướng">${HSO().map(G => `<div><b class="atc">${ATI(G[0].a)}${AT[G[0].a]}</b><div>${G.map(x => `<a href="#hero-${slug(x.n)}"${x === h ? ' aria-current="page"' : ''}>${av(x)}<span>${esc(x.n)}</span></a>`).join('')}</div></div>`).join('')}</nav></details>`;
 document.addEventListener('click', e => { document.querySelectorAll('.bsw[open]').forEach(x => { if (!x.contains(e.target) || e.target.closest('.bsw a')) x.open = false }) });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const x = document.querySelector('.bsw[open]'); if (x) { x.open = false; x.querySelector('summary').focus() } } });
 // tướng hợp từng boss: [nên cần gì, [[tướng, vì sao]], [cần cân nhắc]]. Danh sách dựa trên các trang hướng dẫn, lý do đối chiếu với chiêu và chỉ số
@@ -1040,7 +1058,7 @@ const itTip = i => `<div class="th">${ico(i, 'itm ' + ik(i))}<div><h3>${esc(i.n)
 const pvh = v => v.replace('.', '-'); let PIX = null, PNW = null, PLT = null; const PDT = {};
 const pget = k => {
   if (PDT[k]?.d) return PDT[k].d; if (PDT[k]) return; PDT[k] = {};
-  fetch(`data/patch/${k}.json?v=27801a66ad`).then(r => r.ok ? r.json() : Promise.reject()).then(d => { PDT[k].d = d; if (k === 'index') PIX = d; if (k === 'news') PNW = d; if (k === 'latest') { PLT = d; TICK(); NBG(); if (/^#patch-(news|midway)/.test(location.hash)) keep(show) } else if (/^#patch/.test(location.hash)) keep(show) }).catch(() => { PDT[k].err = 1; if (/^#patch/.test(location.hash)) keep(show) })
+  fetch(`data/patch/${k}.json?v=78909672ce`).then(r => r.ok ? r.json() : Promise.reject()).then(d => { PDT[k].d = d; if (k === 'index') PIX = d; if (k === 'news') PNW = d; if (k === 'latest') { PLT = d; TICK(); NBG(); if (/^#patch-(news|midway)/.test(location.hash)) keep(show) } else if (/^#patch/.test(location.hash)) keep(show) }).catch(() => { PDT[k].err = 1; if (/^#patch/.test(location.hash)) keep(show) })
 };
 const phero = n => D.heroes.find(h => h.n === n), pitem = n => D.items.find(i => i.n === n), PAR = { u: ['up', '▲', 'Mạnh lên'], d: ['dn', '▼', 'Yếu đi'], c: ['pcg', '●', 'Đổi'] };
 const prow = r => r.length === 2 ? `<li class="tx">${esc(r[1])}</li>` : `<li><span class="${PAR[r[4]][0]}" title="${PAR[r[4]][2]}" aria-label="${PAR[r[4]][2]}">${PAR[r[4]][1]}</span><span>${esc(r[1])}</span><span class="ov"><s>${esc(r[2])}</s> → <b>${esc(r[3])}</b></span></li>`;
@@ -1725,7 +1743,7 @@ addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/
 /* ---------- khởi động ---------- */
 const hot = window.claude?.hot; hot?.snapshot?.(() => S);
 // tải một file, lỗi thì tự thử lại hai lần
-const getJ = async (u, n = 2) => { for (;;) { try { const r = await fetch(u + '?v=27801a66ad'); if (!r.ok) throw Error(u + ' ' + r.status); return await r.json() } catch (e) { if (!n--) throw e; await new Promise(k => setTimeout(k, n ? 700 : 2000)) } } };
+const getJ = async (u, n = 2) => { for (;;) { try { const r = await fetch(u + '?v=78909672ce'); if (!r.ok) throw Error(u + ' ' + r.status); return await r.json() } catch (e) { if (!n--) throw e; await new Promise(k => setTimeout(k, n ? 700 : 2000)) } } };
 let LDE = 0;
 const ldt = t => { const l = $('ld'); if (l) l.textContent = t }, ldn = () => LDE || ldt(`Đang tải dữ liệu, ${FILES.filter(f => D[f]).length}/${FILES.length}…`);
 const load = () => { LDE = 0; ldn(); return Promise.all(FILES.filter(f => !D[f]).map(async f => { D[f] = await getJ(`data/${f}.json`); if (f === 'heroes') { try { wrUse(await getJ('data/winrates.json', 0)) } catch { } } ldn() })).then(boot).catch(e => {
@@ -1754,3 +1772,13 @@ getJ('data/pics.json').then(x => { for (const p in x) if (p === 'tk') x[p].forEa
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('.ngb'); if (!b) return; const g = b.parentElement, o = !g.classList.contains('op'); document.querySelectorAll('.ng').forEach(x => { x.classList.toggle('op', x === g && o); x.querySelector('.ngb').setAttribute('aria-expanded', x === g && o) }) });
 addEventListener('click', e => { if (!e.target.closest?.('.ng') || e.target.closest('.ngp a')) document.querySelectorAll('.ng.op').forEach(x => { x.classList.remove('op'); x.querySelector('.ngb').setAttribute('aria-expanded', 'false') }) });
 addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.ng.op').forEach(x => { x.classList.remove('op'); const b = x.querySelector('.ngb'); b.setAttribute('aria-expanded', 'false'); b.focus() }) });
+
+// nút lên đầu trang: chỉ hiện khi đã lướt quá hơn một màn hình; đứng trên thanh dính đáy (nếu có) để không che
+const UP = document.createElement('button'); UP.id = 'up'; UP.type = 'button'; UP.hidden = true; UP.title = 'Lên đầu trang'; UP.setAttribute('aria-label', 'Lên đầu trang');
+UP.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'; document.body.append(UP);
+let upT = 0;
+const upSet = () => { upT = 0; UP.hidden = scrollY < innerHeight * 1.2; if (UP.hidden) return; let b = window.claude ? 76 : 16; document.querySelectorAll('.dock,.home .tk-d').forEach(e => { const r = e.getBoundingClientRect(); if (r.height && r.top < innerHeight && r.bottom >= innerHeight - 2) b = Math.max(b, innerHeight - r.top + 12) }); UP.style.bottom = b + 'px' };
+const upQ = () => { upT ||= requestAnimationFrame(upSet) };
+addEventListener('scroll', upQ, { passive: true }); addEventListener('resize', upQ); addEventListener('hashchange', upQ); new ResizeObserver(upQ).observe(document.body);
+// nhảy thẳng, không cuộn mượt: hình bản vá đang tải làm cuộn mượt dừng giữa chừng
+UP.addEventListener('click', () => scrollTo({ top: 0, behavior: 'instant' }));
