@@ -48,7 +48,7 @@ const norm = async (k, d, flat) => {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const q = 4 * (j * w + i); if (clear ? D[q + 3] > 40 : !flat || Math.abs(D[q] - D[0]) + Math.abs(D[q + 1] - D[1]) + Math.abs(D[q + 2] - D[2]) > 60) { a = Math.min(a, i); e = Math.max(e, i); b = Math.min(b, j); f = Math.max(f, j) } }
     if (e - a > 8 && f - b > 8) { const W = e - a + 1, H = f - b + 1; if (W < w || H < h) { c.width = W; c.height = H; c.getContext('2d').drawImage(im, a, b, W, H, 0, 0, W, H); N.src = c.toDataURL('image/png') } N.sq = clear || flat || W / H < 1.2 }
   } catch { }
-  clearTimeout(normT); normT = setTimeout(() => keep(show), 30)
+  clearTimeout(normT); normT = setTimeout(() => document.querySelector('#d2vo video') || keep(show), 30)
 };
 // tâm khuôn mặt trong ảnh: [ngang, dọc, phóng to], tính theo phần của ảnh. Ảnh tướng và boss khổ 16:9, ảnh NPC vuông
 const FACE = {
@@ -91,7 +91,7 @@ let LSW = 0; // đã báo một lần là trình duyệt không cho lưu
 const base = () => 'data/users/' + uid;
 const refresh = () => { if (hero && (/^$|^(home|progress|build|comps|advisor|mechanics|augments|tree|pictures|heroes|hero-|souvenir|item)/.test(location.hash.slice(1)))) bgk() };
 // vẽ lại khi dữ liệu về: gộp nhiều lần làm một, và chờ người xem nhả chuột để không làm rơi cú bấm
-let PD = 0, pdT, bgT; const bgk = () => { clearTimeout(bgT); bgT = setTimeout(() => PD && performance.now() - PD < 4000 ? bgk() : keep(show), PD ? 90 : 60) };
+let PD = 0, pdT, bgT; const bgk = () => { clearTimeout(bgT); bgT = setTimeout(() => PD && performance.now() - PD < 4000 ? bgk() : document.querySelector('#d2vo video') || keep(show), PD ? 90 : 60) };
 addEventListener('pointerdown', () => { clearTimeout(pdT); PD = performance.now() }, true);
 ['pointerup', 'pointercancel', 'blur'].forEach(k => addEventListener(k, e => { if (k === 'blur' && e.target !== window) return; clearTimeout(pdT); pdT = setTimeout(() => { PD = 0 }, 60) }, true));
 // dữ liệu từ kho lưu là bản chỉ đọc: chép ra bản riêng, nếu không mọi thay đổi bị bỏ qua mà không báo
@@ -1069,7 +1069,7 @@ const D2HL = () => {
   const X = d2get('heroes'); if (!X) return D2T(D2W('Tướng Dota 2', 'heroes'), 'heroes', 1);
   const q = fold(S.dq), L = X.h.filter(h => (!q || fold(h.n).includes(q)) && (S.df2 === 'all' || S.df2 === 'ml' && h.ml || S.df2 === 'rg' && !h.ml || h.ro.some(r => r[0] === S.df2)));
   const cell = h => `<a href="#dota-hero-${h.k}"><span class="pic">${D2P(h, h.a)}${D.heroes.some(x => x.k === h.k) ? '<i class="dmw" title="Có trong Midway of Madness">Midway</i>' : ''}</span><b>${esc(h.n)}</b></a>`;
-  return D2T(hw(page(`${X.h.length} tướng Dota 2`, 'Chỉ số, kỹ năng và cây tài năng của Dota 2 thường. Bấm một tướng để xem.', `<div class="bar"><input data-in="dq" id="i-dq" type="search" placeholder="Lọc tên tướng" value="${esc(S.dq)}" aria-label="Lọc tướng Dota 2"></div>
+  return D2T(hw(page(`${X.h.length} tướng Dota 2`, 'Chỉ số, kỹ năng và cây tiềm năng của Dota 2 thường. Bấm một tướng để xem.', `<div class="bar"><input data-in="dq" id="i-dq" type="search" placeholder="Lọc tên tướng" value="${esc(S.dq)}" aria-label="Lọc tướng Dota 2"></div>
 <div class="bar fl">${btns('df2', [['all', 'Tất cả'], ['ml', 'Cận chiến'], ['rg', 'Đánh xa'], ...Object.entries(D2R).filter(([k]) => k !== 'Jungler')])}</div>
 ${L.length ? Object.entries(AT).map(([a, t]) => { const G = L.filter(h => h.a === a); return G.length ? `<h2 class="at">${ATI(a)}${t} <span class="soft sm">${G.length} tướng</span></h2><div class="hg d2g">${G.map(cell).join('')}</div>` : '' }).join('') : '<p>Không có tướng nào khớp. Thử bỏ bớt bộ lọc.</p>'}${D2S(X)}`)), 'heroes', 1)
 };
@@ -1077,18 +1077,18 @@ const d2p = t => t.split('\n').map(x => x.trim()).filter(Boolean).map(x => `<p>$
 const d2kv = L => L.map(([l, v, w]) => `<li><span>${esc(l)}:</span> <b>${esc(v)}</b>${w ? ` <small class="d2w">${w === 'sc' ? 'Scepter' : 'Shard'}</small>` : ''}</li>`).join('');
 const d2cost = a => `${cost(a)}${a.ch ? `<span title="Số lượt dùng">${esc(a.ch[0])} lượt${a.ch[1] ? `, hồi ${esc(a.ch[1])} giây` : ''}</span>` : ''}`;
 const D2VD = () => VCD.replace('/images/', '/videos/'), D2X = {};
-const D2TI = W => [...W.ab.filter(D2M).map(a => ({ id: a.k, a })), ...W.ab.filter(a => a.in && !a.mi).map(a => ({ id: a.k, a, in: 1 })), ...W.ab.filter(a => a.sb).map(a => ({ id: a.k, a })),
-  ...[['sc', 'Scepter'], ['sh', 'Shard']].map(([id, n]) => { const G = W.ab.filter(a => a.g === n), U = W.ab.filter(a => a[id]); return (G.length || U.length) && { id, n, G, U, a: G[0] || U[0] } }).filter(Boolean)];
+const D2TI = W => [...W.ab.filter(a => D2M(a) && !a.in).map(a => ({ id: a.k, a })), ...W.ab.filter(a => a.sb && a.k.startsWith('invoker_')).map(a => ({ id: a.k, a })),
+  ...[['sh', 'Shard'], ['sc', 'Scepter']].map(([id, n], i) => { const a = W.ab.find(x => x.k === W.up[i]), f = (x, y) => (y === a) - (x === a); return a && { id, n, a, G: W.ab.filter(x => x.g === n).sort(f), U: W.ab.filter(x => x[id] && x.g !== n).sort(f) } }).filter(Boolean)];
 const D2TS = (h, W) => { const T = D2TI(W); return T.find(t => t.id === D2X[h.k]) || T[0] };
-const d2ft = (a, w) => { const f = [['Kỹ năng', a.b], ['Loại sát thương', a.t && `<i class="d${a.t[0]}">${a.t}</i>`], ['Xuyên miễn nhiễm bùa hại', a.p], ['Có thể hóa giải', a.x]].filter(x => x[1]), v = (a.s || []).filter(x => w ? x[2] === w || a.g : !x[2]);
+const d2ft = (a, w) => { const f = [['Kỹ năng', a.b], ['Tác động', a.af], ['Loại sát thương', a.t && `<i class="d${a.t[0]}">${a.t}</i>`], ['Xuyên miễn nhiễm bùa hại', a.p], ['Có thể hóa giải', a.x]].filter(x => x[1]), v = (a.s || []).filter(x => w ? x[2] === w || a.g : !x[2]);
   return `${f.length && !(w && !a.g) ? `<dl class="d2f">${f.map(([l, x]) => `<div><dt>${l}:</dt><dd>${x}</dd></div>`).join('')}</dl>` : ''}${v.length ? `<ul class="d2vl">${d2kv(v.map(x => x.slice(0, 2)))}</ul>` : ''}${(a.g || !w) && (a.cd || a.mp || a.cr || a.ch) ? `<div class="cs">${d2cost(a)}</div>` : ''}` };
 const d2hd = (a, h, d) => `<header class="d2ph"><span class="ak">${D2AI(a, h.k, h.a, a.mi)}${a.y ? `<kbd>${a.y}</kbd>` : ''}</span><div><h3>${esc(a.n)}</h3><div class="d2d">${d2p(d)}</div></div></header>`;
 const d2nl = a => a.nt ? `<details class="abd"><summary>Lưu ý (${a.nt.length})</summary><ul>${a.nt.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : '';
 const D2PN = (t, h) => t.n ? `<p class="d2tg">Nâng cấp Aghanim's ${t.n}</p>${t.G.map(a => `<div class="d2u">${d2hd(a, h, a.d)}<div class="d2pb"><p class="d2nw">Chiêu mới, chỉ có khi đã có ${t.n}.</p>${d2ft(a, t.id)}${d2nl(a)}</div></div>`).join('')}${t.U.map(a => { const b = d2ft(a, t.id); return `<div class="d2u">${d2hd(a, h, a[t.id])}${b ? `<div class="d2pb">${b}</div>` : ''}</div>` }).join('')}`
-  : (a => `${a.in && !a.mi ? '<p class="d2tg">Chiêu bẩm sinh, có sẵn từ đầu trận</p>' : a.sb && h.k !== 'invoker' ? '<p class="d2tg">Chiêu phụ, không phải học riêng</p>' : ''}<div class="d2u">${d2hd(a, h, a.d)}<div class="d2pb">${d2ft(a)}${a.sc || a.sh ? `<div class="bar d2up">${a.sc ? '<button class="btn" data-act="gods" data-v="sc">Xem nâng cấp Scepter</button>' : ''}${a.sh ? '<button class="btn" data-act="gods" data-v="sh">Xem nâng cấp Shard</button>' : ''}</div>` : ''}${d2nl(a)}${a.lo ? `<p class="d2lo">${esc(a.lo)}</p>` : ''}</div></div>`)(t.a);
-const D2VO = (t, h) => { const u = `${D2VD()}abilities/${h.k}/${t.n ? `${h.k}_aghanims_${t.n.toLowerCase()}` : t.a.k}`, no = window.claude || t.in, mo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return `<div class="d2fb">${D2P(h, 'bgp')}<span>${D2AI(t.a, h.k, h.a, t.a.mi || !!t.n)}<b>${t.n ? "Aghanim's " + t.n : esc(t.a.n)}</b>${window.claude && !t.in ? '<small>Video chiêu hiện trên trang chính</small>' : ''}</span></div>${no ? '' : `<video src="${u}.mp4" muted loop playsinline ${mo ? 'controls' : 'autoplay'} preload="auto" aria-label="Video ${t.n ? 'nâng cấp ' + t.n : esc(t.a.n)}" onerror="this.remove()"></video>`}` };
-const D2VP = (h, W) => { const c = D2TS(h, W); return `<section class="d2vp" id="d2vp"><div class="d2vl1"><div class="d2vo" id="d2vo">${D2VO(c, h)}</div><div class="d2tt" role="group" aria-label="Chọn chiêu để xem">${D2TI(W).map(t => `<button data-act="gods" data-v="${t.id}" aria-pressed="${t === c || t.id === c.id}" title="${t.n ? "Nâng cấp Aghanim's " + t.n : esc(t.a.n)}" aria-label="${t.n ? "Nâng cấp Aghanim's " + t.n : esc(t.a.n)}">${D2AI(t.a, h.k, h.a, t.a.mi || !!t.n)}${t.n ? `<small class="${t.id}">${t.n}</small>` : ''}</button>`).join('')}</div></div><div class="d2pn" id="d2pn">${D2PN(c, h)}</div></section>` };
+  : (a => `<div class="d2u">${d2hd(a, h, a.d)}<div class="d2pb">${d2ft(a)}${a.sc || a.sh ? `<div class="bar d2up">${a.sc ? '<button class="btn" data-act="gods" data-v="sc">Xem nâng cấp Scepter</button>' : ''}${a.sh ? '<button class="btn" data-act="gods" data-v="sh">Xem nâng cấp Shard</button>' : ''}</div>` : ''}${d2nl(a)}${a.lo ? `<p class="d2lo">${esc(a.lo)}</p>` : ''}</div></div>`)(t.a);
+const D2VO = (t, h) => { const u = `${D2VD()}abilities/${h.k}/${t.n ? `${h.k}_aghanims_${t.n.toLowerCase()}` : t.a.k}`, no = window.claude, mo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return `<div class="d2fb">${D2P(h, 'bgp')}<span>${D2AI(t.a, h.k, h.a, t.a.mi)}<b>${t.n ? "Aghanim's " + t.n : esc(t.a.n)}</b>${window.claude ? '<small>Video chiêu hiện trên trang chính</small>' : ''}</span></div>${no ? '' : `<video src="${u}.mp4" muted loop playsinline ${mo ? 'controls' : 'autoplay'} preload="auto" aria-label="Video ${t.n ? 'nâng cấp ' + t.n : esc(t.a.n)}" onerror="this.remove()"></video>`}` };
+const D2VP = (h, W) => { const c = D2TS(h, W); return `<section class="d2vp" id="d2vp"><div class="d2vl1"><div class="d2vo" id="d2vo">${D2VO(c, h)}</div><div class="d2tt" role="group" aria-label="Chọn chiêu để xem">${D2TI(W).map(t => `<button data-act="gods" data-v="${t.id}" aria-pressed="${t === c || t.id === c.id}" title="${t.n ? "Nâng cấp Aghanim's " + t.n : esc(t.a.n)}" aria-label="${t.n ? "Nâng cấp Aghanim's " + t.n : esc(t.a.n)}">${D2AI(t.a, h.k, h.a, t.a.mi)}${t.n ? `<img class="d2ov" src="img/up-${t.id}.webp" alt="">` : ''}</button>`).join('')}</div></div><div class="d2pn" id="d2pn">${D2PN(c, h)}</div></section>` };
 const d2pick = (v, go) => { const k = location.hash.replace('#dota-hero-', ''), h = D2C.heroes?.d?.h.find(x => x.k === k), W = h && D2C['ab-' + h.a]?.d?.[k]; if (!W || !$('d2vp')) return; const t0 = D2TS(h, W).id; D2X[k] = v; const t = D2TS(h, W);
   if (t.id !== t0) { $('d2vo').innerHTML = D2VO(t, h); $('d2pn').innerHTML = D2PN(t, h); $('d2vp').querySelectorAll('.d2tt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === t.id)) }
   if (go) $('d2dt')?.scrollIntoView({ behavior: 'instant', block: 'start' }) };
@@ -1096,18 +1096,19 @@ const D2H = k => {
   const X = d2get('heroes'); if (!X) return D2W('Tướng Dota 2', 'heroes');
   const i = X.h.findIndex(h => h.k === k), h = X.h[i]; if (!h) return V.none();
   const A = d2get('ab-' + h.a), W = A?.[k], at = n => X.h[(n + X.h.length) % X.h.length], x = D.heroes.find(y => y.k === k), g = h.s.map(d2n);
-  const ro = Object.fromEntries(h.ro), d1 = x => d2n(Math.round(x * 10) / 10), kv = (t, L) => `<div><h3>${t}</h3><dl>${L.map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`, sd = (y, t, c) => `<a class="${c}" href="#dota-hero-${y.k}">${window.claude ? D2P(y, 'l') : `<img src="${D2VD()}heroes/renders/${y.k}.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`}<span><small>${t}</small><b>${esc(y.n)}</b><i>${ATI(y.a)}${y.ml ? 'Cận chiến' : 'Đánh xa'}</i></span></a>`;
+  const ro = Object.fromEntries(h.ro), d1 = x => d2n(+x.toFixed(1)), kv = (t, L) => `<div><h3>${t}</h3><dl>${L.map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`, sd = (y, t, c) => `<a class="${c}" href="#dota-hero-${y.k}">${window.claude ? D2P(y, 'l') : `<img src="${D2VD()}heroes/renders/${y.k}.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`}<span><small>${t}</small><b>${esc(y.n)}</b><i>${ATI(y.a)}${y.ml ? 'Cận chiến' : 'Đánh xa'}</i></span></a>`;
   return `<div class="w d2">${D2B('hero', 1, [k, x ? slug(x.n) : ''])}<nav class="bar d2v" aria-label="Chuyển tướng"><a class="btn" href="#dota-heroes">Tất cả</a><a class="btn" href="#dota-hero-${at(i - 1).k}" aria-label="Tướng trước: ${esc(at(i - 1).n)}">‹</a><select data-dh id="i-dh" aria-label="Chọn tướng">${X.h.map(y => `<option value="${y.k}"${y === h ? ' selected' : ''}>${esc(y.n)}</option>`).join('')}</select><a class="btn" href="#dota-hero-${at(i + 1).k}" aria-label="Tướng sau: ${esc(at(i + 1).n)}">›</a></nav>
-<section class="d2x${window.claude ? ' nor' : ''}"><div class="d2i"><p class="d2a1">${ATI(h.a)}${AT[h.a]}</p><h1>${esc(h.n)}</h1>${h.e ? `<p class="d2e">${esc(h.e)}</p>` : ''}${h.hy ? `<p class="d2y">${esc(h.hy).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>` : ''}<p class="sm d2bl"><a href="https://www.dota2.com/hero/${encodeURIComponent(h.n.toLowerCase().replace(/[^a-z]+/g, ''))}?l=vietnamese">Đọc tiểu sử trên dota2.com</a></p>
+<section class="d2x${window.claude ? ' nor' : ''}"><div class="d2i"><p class="d2a1">${ATI(h.a)}${AT[h.a]}</p><h1>${esc(h.n)}</h1>${h.e ? `<p class="d2e">${esc(h.e)}</p>` : ''}${h.hy ? `<p class="d2y">${esc(h.hy).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>` : ''}<p class="sm d2bl"><a href="https://www.dota2.com/hero/${encodeURI(h.n.toLowerCase().replace(/ /g, ''))}?l=vietnamese">Đọc tiểu sử trên dota2.com</a></p>
 <dl class="d2m"><div><dt>Loại tấn công</dt><dd>${h.ml ? 'Cận chiến' : 'Đánh xa'}</dd></div><div><dt>Độ phức tạp</dt><dd class="d2z" aria-label="${h.c}/3">${[1, 2, 3].map(n => `<i${n <= h.c ? ' class="on"' : ''}></i>`).join('')}</dd></div></dl></div>
 <div class="d2r">${window.claude ? D2P(h, 'l hh') : `<img src="${VCD.replace('/images/', '/videos/')}heroes/renders/${h.k}.png" alt="${esc(h.n)}" referrerpolicy="no-referrer" onerror="this.remove()">`}</div>
-${W ? `<div class="d2sk"><h2>Kỹ năng</h2><div class="abs"><button data-act="godt" title="Cây tài năng" aria-label="Cây tài năng">${window.claude ? ico('family-tree', 'abi rnd tln') : dimg('icons/talents', 'abi rnd', 'Cây Tài').replace('talents.png', 'talents.svg')}</button>${[...W.ab.filter(a => a.in).map(a => [a, 0]), ...W.ab.filter(D2M).map(a => [a, 1])].map(([a, n]) => `<button data-act="goda" data-v="${a.k}" data-da="${h.a}/${k}/${a.k}" aria-label="${esc(a.n)}${n ? '' : ', chiêu bẩm sinh'}">${D2AI(a, k, '', n)}${n && a.y ? `<kbd>${a.y}</kbd>` : ''}</button>${n ? '' : '<i class="d2sp1"></i>'}`).join('')}</div></div>` : ''}</section>
+${W ? `<div class="d2sk"><h2>Kỹ năng</h2><div class="abs"><button data-act="d2tip" data-v="godt" data-dt="${h.a}/${k}" aria-label="Cây tiềm năng">${window.claude ? ico('family-tree', 'abi rnd tln') : dimg('icons/talents', 'abi rnd', 'Cây Tiềm').replace('talents.png', 'talents.svg')}</button>${[...W.ab.filter(a => a.in).map(a => [a, 0]), ...W.ab.filter(D2M).map(a => [a, 1])].map(([a, n]) => `<button data-act="${n && !a.in ? 'goda' : 'd2tip'}" data-v="${n ? '' : '~'}${a.k}" data-da="${h.a}/${k}/${a.k}" aria-label="${esc(a.n)}${n ? '' : ', chiêu bẩm sinh'}">${D2AI(a, k, '', n)}${n && a.y ? `<kbd>${a.y}</kbd>` : ''}</button>${n ? '' : '<i class="d2sp1"></i>'}`).join('')}</div></div>` : ''}</section>
 <section class="d2bd"><div><h2>Thuộc tính</h2><div class="d2at"><div class="d2hp">${D2P(h, 'l')}<p class="hp" title="Máu và máu hồi mỗi giây">${num(h.hp)}<small>+${d1(h.hr)}</small></p><p class="mp" title="Mana và mana hồi mỗi giây">${num(h.mp)}<small>+${d1(h.mr)}</small></p></div><ul>${['str', 'agi', 'int'].map((a, n) => `<li title="${AT[a]}, tăng ${g[n]} mỗi cấp">${ATI(a)}<b>${h.b[n]}</b><small>+${g[n]}</small></li>`).join('')}</ul></div></div>
 <div><h2>Vai trò</h2><ul class="d2ro">${['Carry', 'Support', 'Nuker', 'Disabler', 'Jungler', 'Durable', 'Escape', 'Pusher', 'Initiator'].map(z => `<li class="${ro[z] ? '' : 'rz'}" aria-label="${D2R[z]}: ${ro[z] || 0}/3">${D2R[z]}<i><s style="width:${(ro[z] || 0) / 3 * 100}%"></s></i></li>`).join('')}</ul></div>
 <div><h2>Chỉ số</h2><div class="d2c3">${kv('Công', [['Sức đánh', h.d.join('–')], ['Nhịp đánh', d2n(h.bt) + ' giây'], ['Tầm đánh', h.g], ...(h.ml ? [] : [['Tốc độ đạn', num(h.ps)]])])}${kv('Thủ', [['Giáp', d1(h.ar)], ['Kháng phép', h.mg + '%']])}${kv('Cơ động', [['Tốc chạy', h.ms], ['Tốc độ quay', d2n(h.tr)], ['Nhìn ngày', num(h.v[0])], ['Nhìn đêm', num(h.v[1])]])}</div></div></section>
-${W ? `<h2 id="d2dt" class="d2th">Chi tiết kỹ năng</h2>${D2VP(h, W)}<h2 id="d2tl" class="d2th">Cây tài năng</h2><table class="d2t"><tbody>${[...W.tl].reverse().map(([l, a, b]) => `<tr><td>${esc(b)}</td><th scope="row">${l}</th><td>${esc(a)}</td></tr>`).join('')}</tbody></table>` : `<p class="soft">${D2C['ab-' + h.a]?.err ? 'Chưa tải được kỹ năng. Hãy thử tải lại trang.' : 'Đang tải kỹ năng…'}</p>`}<nav class="d2nv" aria-label="Tướng khác">${sd(at(i - 1), 'Tướng trước', 'pv')}<a class="al" href="#dota-heroes"><i>${'<s></s>'.repeat(6)}</i>Tất cả tướng</a>${sd(at(i + 1), 'Tướng kế tiếp', 'nx')}</nav>${D2S(X)}</div>`
+${W ? `<h2 id="d2dt" class="d2th">Chi tiết kỹ năng</h2>${D2VP(h, W)}` : `<p class="soft">${D2C['ab-' + h.a]?.err ? 'Chưa tải được kỹ năng. Hãy thử tải lại trang.' : 'Đang tải kỹ năng…'}</p>`}<nav class="d2nv" aria-label="Tướng khác">${sd(at(i - 1), 'Tướng trước', 'pv')}<a class="al" href="#dota-heroes"><i>${'<s></s>'.repeat(6)}</i>Tất cả tướng</a>${sd(at(i + 1), 'Tướng kế tiếp', 'nx')}</nav>${D2S(X)}</div>`
 };
-const D2AT = v => { const [t, h, k] = v.split('/'), a = D2C['ab-' + t]?.d?.[h]?.ab.find(x => x.k === k); return a && `<div class="th"><span class="ak">${D2AI(a, h, t, a.mi)}${a.y ? `<kbd>${a.y}</kbd>` : ''}</span><h3>${esc(a.n)}</h3>${a.in ? '<small>Bẩm sinh</small>' : ''}</div><div class="tb">${d2p(a.d)}${a.s ? `<ul class="kv nu">${d2kv(a.s.slice(0, 8))}</ul>` : ''}${a.cd || a.mp || a.cr || a.ch ? `<div class="cs">${d2cost(a)}</div>` : ''}</div>` };
+const D2TT = v => { const [t, h] = v.split('/'), L = D2C['ab-' + t]?.d?.[h]?.tl; return L && `<div class="d2tp"><h3>Cây tiềm năng</h3>${[...L].reverse().map(([l, a, b]) => `<div><span>${esc(b)}</span><b>${l}</b><span>${esc(a)}</span></div>`).join('')}</div>` };
+const D2AT = v => { const [t, h, k] = v.split('/'), a = D2C['ab-' + t]?.d?.[h]?.ab.find(x => x.k === k); return a && `<div class="th"><span class="ak">${D2AI(a, h, t, a.mi)}${a.y ? `<kbd>${a.y}</kbd>` : ''}</span><h3>${esc(a.n)}</h3>${a.in ? '<small>Bẩm sinh</small>' : ''}</div><div class="tb">${d2p(a.d)}${a.s ? `<ul class="kv nu">${d2kv(a.in ? a.s : a.s.slice(0, 8))}</ul>` : ''}${a.cd || a.mp || a.cr || a.ch ? `<div class="cs">${d2cost(a)}</div>` : ''}${a.in && a.nt ? `<div class="sx"><b>Lưu ý</b><ul>${a.nt.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}</div>` };
 // mô tả đồ: dòng "## ..." là tên tác dụng
 const d2sec = d => { const O = []; for (const l of d.split('\n')) { const x = l.trim(); if (!x) continue; if (x.startsWith('## ')) O.push([x.slice(3), []]); else (O.length ? O : (O.push(['', []]), O)).at(-1)[1].push(x) } return O.map(([t, L]) => `<div class="sx${/^Kích hoạt|^Bật/.test(t) ? ' on' : ''}">${t ? `<b>${esc(t)}</b>` : ''}${L.map(x => `<p>${esc(x)}</p>`).join('')}</div>`).join('') };
 const d2st = i => i.st ? `<ul class="kv nu">${i.st.map(x => `<li>${esc(x).replace(/^([+-][^A-Za-zÀ-ỹ]+)/, '<b>$1</b>')}</li>`).join('')}</ul>` : '';
@@ -1157,7 +1158,7 @@ const itTip = i => `<div class="th">${ico(i, 'itm ' + ik(i))}<div><h3>${esc(i.n)
 const pvh = v => v.replace('.', '-'); let PIX = null, PNW = null, PLT = null; const PDT = {};
 const pget = k => {
   if (PDT[k]?.d) return PDT[k].d; if (PDT[k]) return; PDT[k] = {};
-  fetch(`data/patch/${k}.json?v=21c2a78af3`).then(r => r.ok ? r.json() : Promise.reject()).then(d => { PDT[k].d = d; if (k === 'index') PIX = d; if (k === 'news') PNW = d; if (k === 'latest') { PLT = d; TICK(); NBG(); if (/^#patch-(news|midway)/.test(location.hash)) keep(show) } else if (/^#patch/.test(location.hash)) keep(show) }).catch(() => { PDT[k].err = 1; if (/^#patch/.test(location.hash)) keep(show) })
+  fetch(`data/patch/${k}.json?v=0df69598b4`).then(r => r.ok ? r.json() : Promise.reject()).then(d => { PDT[k].d = d; if (k === 'index') PIX = d; if (k === 'news') PNW = d; if (k === 'latest') { PLT = d; TICK(); NBG(); if (/^#patch-(news|midway)/.test(location.hash)) keep(show) } else if (/^#patch/.test(location.hash)) keep(show) }).catch(() => { PDT[k].err = 1; if (/^#patch/.test(location.hash)) keep(show) })
 };
 const phero = n => D.heroes.find(h => h.n === n), pitem = n => D.items.find(i => i.n === n), PAR = { u: ['up', '▲', 'Mạnh lên'], d: ['dn', '▼', 'Yếu đi'], c: ['pcg', '●', 'Đổi'] };
 const prow = r => r.length === 2 ? `<li class="tx">${esc(r[1])}</li>` : `<li><span class="${PAR[r[4]][0]}" title="${PAR[r[4]][2]}" aria-label="${PAR[r[4]][2]}">${PAR[r[4]][1]}</span><span>${esc(r[1])}</span><span class="ov"><s>${esc(r[2])}</s> → <b>${esc(r[3])}</b></span></li>`;
@@ -1223,7 +1224,7 @@ const TP = [0, 1].map(n => { const e = document.createElement('div'); e.classNam
 let tipT, tipA = [];
 const tipOff = n => { for (let i = n; i < 2; i++) { TP[i].hidden = true; tipA[i] = null } };
 const tipFor = t => {
-  if (t.dataset.di) return D2IT(t.dataset.di); if (t.dataset.da) return D2AT(t.dataset.da);
+  if (t.dataset.di) return D2IT(t.dataset.di); if (t.dataset.da) return D2AT(t.dataset.da); if (t.dataset.dt) return D2TT(t.dataset.dt);
   if (t.dataset.so) return soTip(D.souvenirs.find(x => x.k === t.dataset.so));
   if (t.dataset.it) return itTip(item[t.dataset.it]);
   if (t.dataset.ab) { const a = D.abilities.find(x => x.k === t.dataset.ab), z = !a && D.bosses.flatMap(x => /-2$/.test(location.hash) && x.p2 || x.ab).find(x => x.k === t.dataset.ab); return z ? bHead(z) + `<div class="tb">${bBody(z)}</div>` : a && abHead(a) + `<div class="tb">${abBody(a)}</div>` }
@@ -1232,13 +1233,14 @@ const tipFor = t => {
   const i = h.startsWith('#item-') ? itBy(h.slice(6)) : k === 'slot' ? item[v] : 0; if (i) return itTip(i);
   const x = h.startsWith('#souvenir-') ? D.souvenirs.find(y => y.k === h.slice(10)) : k === 'sou' ? D.souvenirs.find(y => y.k === v) : 0; return x && soTip(x)
 };
-const TSEL = '[data-di],[data-da],[data-so],[data-it],[data-ab],[data-bm],[data-ht],a[href^="#hero-"]:not(.btn),[data-np],a[href^="#boss-"],a[href^="#item-"],a[href^="#souvenir-"],button[data-act=slot],button[data-act=sou]';
+const TSEL = '[data-di],[data-da],[data-dt],[data-so],[data-it],[data-ab],[data-bm],[data-ht],a[href^="#hero-"]:not(.btn),[data-np],a[href^="#boss-"],a[href^="#item-"],a[href^="#souvenir-"],button[data-act=slot],button[data-act=sou]';
 const TPK = 'Rê vào từng chiêu rồi bấm Ctrl+V để đổi ảnh';
 function tipOn(t, n) {
-  const h = tipFor(t); if (!h) return; const e = TP[n]; tipOff(n); tipA[n] = t; e.innerHTML = h + (n || !SUA || !/class="abs"/.test(h) ? '' : `<p class="tpk">${TPK}</p>`); e.hidden = false; e.scrollTop = 0;
+  const h = tipFor(t); if (!h) return; const e = TP[n]; tipOff(n); tipA[n] = t; e.innerHTML = h + (n || !SUA || !/class="abs"/.test(h) ? '' : `<p class="tpk">${TPK}</p>`); e.classList.remove('dwn'); e.classList.toggle('wd', !!t.dataset.dt); e.hidden = false; e.scrollTop = 0;
   const b = t.getBoundingClientRect(), w = e.offsetWidth, H = e.offsetHeight, W = document.documentElement.clientWidth, Y = innerHeight; let x, y;
   if (n) { const o = TP[0].getBoundingClientRect(); x = o.right + 6 + w <= W ? o.right + 6 : o.left - 6 - w; if (x < 8) x = Math.max(8, W - w - 8); y = b.top - 40 }
-  else { x = b.left + b.width / 2 - w / 2; y = b.bottom + 8; if (y + H > Y - 8) y = b.top - H - 8 >= 8 ? b.top - H - 8 : (x = b.right + 10 + w <= W ? b.right + 10 : b.left - 10 - w, b.top) }
+  else if (t.closest('.d2sk') && b.top - H - 14 >= 8) { x = b.left + b.width / 2 - w / 2; y = b.top - H - 14; e.style.setProperty('--ax', b.left + b.width / 2 - Math.max(8, Math.min(x, W - w - 8)) + 'px') }
+  else { e.classList.remove('wd'); if (t.dataset.dt) e.classList.add('wd', 'dwn'); x = b.left + b.width / 2 - w / 2; y = b.bottom + 8; if (y + H > Y - 8) y = b.top - H - 8 >= 8 ? b.top - H - 8 : (x = b.right + 10 + w <= W ? b.right + 10 : b.left - 10 - w, b.top) }
   e.style.left = Math.max(8, Math.min(x, W - w - 8)) + 'px'; e.style.top = Math.max(8, Math.min(y, Y - H - 8)) + 'px'
 }
 const HOV = matchMedia('(hover:hover)');
@@ -1252,6 +1254,7 @@ addEventListener('contextmenu', e => { menu = TP.some(x => x.contains(e.target))
 document.documentElement.addEventListener('mouseleave', () => { if (menu) return; tov = ''; tipOff(0) });
 addEventListener('scroll', e => { if (!TP.includes(e.target) && performance.now() > holdT) tipOff(0) }, true);
 addEventListener('keydown', e => { if (e.key === 'Escape') tipOff(0) });
+addEventListener('pointerdown', e => { if (!HOV.matches && tipA[0] && !tipA[0].contains(e.target) && !TP.some(x => x.contains(e.target))) tipOff(0) }, true);
 addEventListener('focusin', e => { const t = e.target.closest?.(TSEL); if (hero && !S.srt && !S.sab && t && M.contains(t) && t.matches(':focus-visible')) tipOn(t, 0); else if (!TP.some(x => x.contains(e.target))) tipOff(0) });
 
 // sáu loại mục tiêu phụ: [icon, tên, cách làm, số cần biết, có ra ở bản đồ hành lang không]. Loại và số lấy từ file game
@@ -1736,7 +1739,7 @@ const act = {
   tomim: () => { S.mt = S.co.filter(Boolean); location.hash = 'boss-elemental-mimictron'; setTimeout(() => act.mjp('mimc'), 120) },
   cclr: () => { S.co = ['', '', '', '']; tipOff(0); keep(show) },
   cow: () => { S.cow = !S.cow; tipOff(0); keep(show) },
-  godt: () => { tipOff(0); $('d2tl')?.scrollIntoView({ behavior: 'instant', block: 'start' }) },
+  d2tip: v => { const t = M.querySelector(`.d2sk [data-act=d2tip][data-v="${v}"]`); clearTimeout(tipT); if (!t) return; if (tipA[0] === t && !HOV.matches) tipOff(0); else tipOn(t, 0) },
   goda: v => { tipOff(0); d2pick(v, 1) },
   gods: v => d2pick(v),
   goab: v => { if (S.sab) return; tipOff(0); if (S.hsec !== 'k' && /^#hero-/.test(location.hash)) { S.hsec = 'k'; keep(show) } $('ab-' + v)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }) },
@@ -1848,7 +1851,7 @@ addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/
 /* ---------- khởi động ---------- */
 const hot = window.claude?.hot; hot?.snapshot?.(() => S);
 // tải một file, lỗi thì tự thử lại hai lần
-const getJ = async (u, n = 2) => { for (;;) { try { const r = await fetch(u + '?v=21c2a78af3'); if (!r.ok) throw Error(u + ' ' + r.status); return await r.json() } catch (e) { if (!n--) throw e; await new Promise(k => setTimeout(k, n ? 700 : 2000)) } } };
+const getJ = async (u, n = 2) => { for (;;) { try { const r = await fetch(u + '?v=0df69598b4'); if (!r.ok) throw Error(u + ' ' + r.status); return await r.json() } catch (e) { if (!n--) throw e; await new Promise(k => setTimeout(k, n ? 700 : 2000)) } } };
 let LDE = 0;
 const ldt = t => { const l = $('ld'); if (l) l.textContent = t }, ldn = () => LDE || ldt(`Đang tải dữ liệu, ${FILES.filter(f => D[f]).length}/${FILES.length}…`);
 const load = () => { LDE = 0; ldn(); return Promise.all(FILES.filter(f => !D[f]).map(async f => { D[f] = await getJ(`data/${f}.json`); if (f === 'heroes') { try { wrUse(await getJ('data/winrates.json', 0)) } catch { } } ldn() })).then(boot).catch(e => {
@@ -1936,7 +1939,7 @@ const GDS = {
     ['.acg', 'Thành tựu', 'Bấm thành tựu để đánh dấu đã xong. Mỗi ô có phần thưởng và mẹo.', 1],
     ['.syb:has([data-act=bkd])', 'Sao lưu', 'Tiến độ chỉ nằm trên trình duyệt này. Tải file sao lưu và cất ở nơi khác, đổi máy thì bấm "Khôi phục".']],
   heroes: [
-    ['.d2b', 'Hai chế độ', '"Midway of Madness" là 31 tướng chơi được ở chế độ này. "Dota 2" là toàn bộ tướng của game thường, có kỹ năng và cây tài năng.'],
+    ['.d2b', 'Hai chế độ', '"Midway of Madness" là 31 tướng chơi được ở chế độ này. "Dota 2" là toàn bộ tướng của game thường, có kỹ năng và cây tiềm năng.'],
     ['.hw>.bar:not(.fl):not(.d2b),.hw>.bar:not(.fl):not(.d2b)+.fl', 'Lọc tướng', 'Gõ tên hoặc vai trò. Các nút bên dưới lọc nhanh theo miễn phí, chưa thắng Vua rối, thuộc tính hoặc việc tướng làm trong đội.'],
     ['.hw>.fl+.fl', 'Đổi cách xếp', 'Xếp theo tỉ lệ thắng, hạng, độ phổ biến hoặc tên. Bấm "Gộp chung" để bỏ chia theo thuộc tính.'],
     ['.hw>.hg', 'Đọc một ô tướng', 'Góc trái là hạng, góc phải là số bánh răng để mở, không ghi số là miễn phí. Bên dưới là tỉ lệ thắng và mức tăng giảm. Bấm vào ô để xem cách chơi.', 1],
@@ -1944,15 +1947,14 @@ const GDS = {
   'dota-heroes': [
     ['.d2b', 'Đổi chế độ', 'Đang xem Dota 2 thường. Bấm "Midway of Madness" để về 31 tướng của chế độ này.'],
     ['.hw>.bar:not(.fl):not(.d2b),.hw>.fl', 'Lọc tướng', 'Gõ tên, hoặc lọc theo cận chiến, đánh xa và vai trò trong trận.'],
-    ['.hw>.d2g', 'Chọn tướng', 'Bấm một tướng để xem chỉ số, kỹ năng và cây tài năng. Tướng có trong Midway được ghi trên hình.', 1]],
+    ['.hw>.d2g', 'Chọn tướng', 'Bấm một tướng để xem chỉ số, kỹ năng và cây tiềm năng. Tướng có trong Midway được ghi trên hình.', 1]],
   'dota-hero': [
     ['.d2b', 'Đổi chế độ', 'Tướng có trong Midway thì bấm "Midway of Madness" để xem cách chơi ở chế độ đó.'],
     ['.d2v', 'Chuyển tướng', 'Bấm mũi tên để xem tướng trước, tướng sau, hoặc chọn trong danh sách.'],
-    ['.d2sk .abs', 'Kỹ năng', () => 'Hình đầu là cây tài năng, kế bên là chiêu bẩm sinh. ' + (HOV.matches ? 'Rê chuột lên chiêu để đọc nhanh, bấm' : 'Bấm vào chiêu') + ' để tới phần giải thích đầy đủ.'],
+    ['.d2sk .abs', 'Kỹ năng', () => 'Hình đầu là cây tiềm năng, kế bên là chiêu bẩm sinh. ' + (HOV.matches ? 'Rê chuột lên để đọc. Bấm vào từng chiêu' : 'Bấm vào để đọc. Bấm vào từng chiêu') + ' thì tới phần video và số liệu.'],
     ['.d2bd', 'Chỉ số cấp 1', 'Số nhỏ có dấu + cạnh máu và mana là lượng hồi mỗi giây, cạnh thuộc tính là mức tăng mỗi cấp. Thanh vai trò càng dài thì tướng càng hợp vai đó.'],
-    ['.d2tt', 'Chọn chiêu', 'Bấm từng ô để xem video và số liệu của chiêu. Hai ô có nhãn Scepter và Shard là phần nâng cấp bằng Aghanim.'],
-    ['.d2pn', 'Đọc một chiêu', 'Số cách nhau bằng dấu / là từng cấp chiêu.'],
-    ['#d2tl,.d2t', 'Cây tài năng', 'Mỗi cấp chọn một trong hai bên.']],
+    ['.d2tt', 'Chọn chiêu', 'Bấm từng ô để xem video và số liệu của chiêu. Hai ô cuối có hình Aghanim ở góc là nâng cấp Shard và Scepter.'],
+    ['.d2pn', 'Đọc một chiêu', 'Số cách nhau bằng dấu / là từng cấp chiêu.']],
   'dota-items': [
     ['.d2b', 'Đổi chế độ', 'Đang xem Dota 2 thường. Bấm "Midway of Madness" để về đồ của chế độ này.'],
     ['.shop>.sh', 'Tìm món', 'Gõ tên, tác dụng hoặc chỉ số. Món không khớp sẽ mờ đi.'],
