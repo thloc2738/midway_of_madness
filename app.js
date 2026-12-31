@@ -91,7 +91,13 @@ let LSW = 0; // đã báo một lần là trình duyệt không cho lưu
 const base = () => 'data/users/' + uid;
 const refresh = () => { if (hero && (/^$|^(home|progress|build|comps|advisor|mechanics|augments|tree|pictures|heroes|hero-|souvenir|item)/.test(location.hash.slice(1)))) bgk() };
 // vẽ lại khi dữ liệu về: gộp nhiều lần làm một, và chờ người xem nhả chuột để không làm rơi cú bấm
-let PD = 0, pdT, bgT; const bgk = () => { clearTimeout(bgT); bgT = setTimeout(() => PD && performance.now() - PD < 4000 ? bgk() : document.querySelector('#d2vo video') || keep(show), PD ? 90 : 60) };
+// trang tướng Dota 2 đang chạy video thì không vẽ lại cả trang, chỉ lắp ảnh vừa về vào chỗ đang chờ
+const picin = () => document.querySelectorAll('main .ic[data-pk]:not(.ph)').forEach(e => {
+  const k = e.dataset.pk;
+  if (PICS[k]) { e.className = e.className.replace(/^ic( pw)?/, 'ic ph'); e.innerHTML = `<img src="${PICS[k]}" alt=""${FPOS(k)}>` }
+  else if (!pwait(k)) e.classList.remove('pw')
+});
+let PD = 0, pdT, bgT; const bgk = () => { clearTimeout(bgT); bgT = setTimeout(() => PD && performance.now() - PD < 4000 ? bgk() : document.querySelector('#d2vo video') ? picin() : keep(show), PD ? 90 : 60) };
 addEventListener('pointerdown', () => { clearTimeout(pdT); PD = performance.now() }, true);
 ['pointerup', 'pointercancel', 'blur'].forEach(k => addEventListener(k, e => { if (k === 'blur' && e.target !== window) return; clearTimeout(pdT); pdT = setTimeout(() => { PD = 0 }, 60) }, true));
 // dữ liệu từ kho lưu là bản chỉ đọc: chép ra bản riêng, nếu không mọi thay đổi bị bỏ qua mà không báo
@@ -1158,7 +1164,7 @@ const itTip = i => `<div class="th">${ico(i, 'itm ' + ik(i))}<div><h3>${esc(i.n)
 const pvh = v => v.replace('.', '-'); let PIX = null, PNW = null, PLT = null; const PDT = {};
 const pget = k => {
   if (PDT[k]?.d) return PDT[k].d; if (PDT[k]) return; PDT[k] = {};
-  fetch(`data/patch/${k}.json?v=0df69598b4`).then(r => r.ok ? r.json() : Promise.reject()).then(d => { PDT[k].d = d; if (k === 'index') PIX = d; if (k === 'news') PNW = d; if (k === 'latest') { PLT = d; TICK(); NBG(); if (/^#patch-(news|midway)/.test(location.hash)) keep(show) } else if (/^#patch/.test(location.hash)) keep(show) }).catch(() => { PDT[k].err = 1; if (/^#patch/.test(location.hash)) keep(show) })
+  fetch(`data/patch/${k}.json?v=01eb7b5c0c`).then(r => r.ok ? r.json() : Promise.reject()).then(d => { PDT[k].d = d; if (k === 'index') PIX = d; if (k === 'news') PNW = d; if (k === 'latest') { PLT = d; TICK(); NBG(); if (/^#patch-(news|midway)/.test(location.hash)) keep(show) } else if (/^#patch/.test(location.hash)) keep(show) }).catch(() => { PDT[k].err = 1; if (/^#patch/.test(location.hash)) keep(show) })
 };
 const phero = n => D.heroes.find(h => h.n === n), pitem = n => D.items.find(i => i.n === n), PAR = { u: ['up', '▲', 'Mạnh lên'], d: ['dn', '▼', 'Yếu đi'], c: ['pcg', '●', 'Đổi'] };
 const prow = r => r.length === 2 ? `<li class="tx">${esc(r[1])}</li>` : `<li><span class="${PAR[r[4]][0]}" title="${PAR[r[4]][2]}" aria-label="${PAR[r[4]][2]}">${PAR[r[4]][1]}</span><span>${esc(r[1])}</span><span class="ov"><s>${esc(r[2])}</s> → <b>${esc(r[3])}</b></span></li>`;
@@ -1851,7 +1857,7 @@ addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/
 /* ---------- khởi động ---------- */
 const hot = window.claude?.hot; hot?.snapshot?.(() => S);
 // tải một file, lỗi thì tự thử lại hai lần
-const getJ = async (u, n = 2) => { for (;;) { try { const r = await fetch(u + '?v=0df69598b4'); if (!r.ok) throw Error(u + ' ' + r.status); return await r.json() } catch (e) { if (!n--) throw e; await new Promise(k => setTimeout(k, n ? 700 : 2000)) } } };
+const getJ = async (u, n = 2) => { for (;;) { try { const r = await fetch(u + '?v=01eb7b5c0c'); if (!r.ok) throw Error(u + ' ' + r.status); return await r.json() } catch (e) { if (!n--) throw e; await new Promise(k => setTimeout(k, n ? 700 : 2000)) } } };
 let LDE = 0;
 const ldt = t => { const l = $('ld'); if (l) l.textContent = t }, ldn = () => LDE || ldt(`Đang tải dữ liệu, ${FILES.filter(f => D[f]).length}/${FILES.length}…`);
 const load = () => { LDE = 0; ldn(); return Promise.all(FILES.filter(f => !D[f]).map(async f => { D[f] = await getJ(`data/${f}.json`); if (f === 'heroes') { try { wrUse(await getJ('data/winrates.json', 0)) } catch { } } ldn() })).then(boot).catch(e => {
